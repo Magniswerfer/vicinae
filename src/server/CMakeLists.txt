@@ -73,7 +73,16 @@ function(vicinae_fetch_inference_engines)
 	  GIT_SHALLOW    TRUE
 	  ${EXCLUDE_ARG}
 	)
+
+	# Homebrew's ggml (pulled in by llama.cpp) would shadow the bundled one through the global Homebrew include path.
+	get_directory_property(_saved_include_dirs INCLUDE_DIRECTORIES)
+	if (HOMEBREW_PREFIX)
+		set(_whisper_include_dirs ${_saved_include_dirs})
+		list(REMOVE_ITEM _whisper_include_dirs "${HOMEBREW_PREFIX}/include")
+		set_directory_properties(PROPERTIES INCLUDE_DIRECTORIES "${_whisper_include_dirs}")
+	endif()
 	FetchContent_MakeAvailable(whisper)
+	set_directory_properties(PROPERTIES INCLUDE_DIRECTORIES "${_saved_include_dirs}")
 endfunction()
 
 if (LOCAL_AI)
